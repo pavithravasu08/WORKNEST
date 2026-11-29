@@ -5,7 +5,7 @@ import { useNavigate, Link } from "react-router-dom";
 
 function Login() {
 
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+   const API_URL = import.meta.env.VITE_API_URL;
 
     const navigate = useNavigate();
 
@@ -65,18 +65,26 @@ function Login() {
 
             navigate("/dashboard");
 
-        } catch (error) {
+        } } catch (error) {
 
-            setError(
-                error.response?.data?.message ||
-                "Unable to connect to server"
-            );
+    console.log("Login Error:", error);
 
-        } finally {
-
-            setLoading(false);
-        }
+    if (error.response) {
+        setError(
+            error.response.data.message || "Login failed"
+        );
+    } else if (error.request) {
+        setError("Cannot connect to WORKNEST server. Please try again.");
+    } else {
+        setError("Something went wrong. Please try again.");
     }
+
+} finally {
+
+    setLoading(false);
+}
+
+        
 
     return (
 
