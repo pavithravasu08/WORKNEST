@@ -1,15 +1,28 @@
-
+=
 const express = require("express");
 const cors = require("cors");
 
 const app = express();
 
-// Middleware
-app.use(cors());
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.FRONTEND_URL
+].filter(Boolean);
+
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error("Not allowed by CORS"));
+        }
+    }
+}));
+
 app.use(express.json());
 
-// Mock User Storage
-let users = [
+// Demo account
+const users = [
     {
         name: "Pavithra",
         email: "demo@worknest.com",
@@ -17,41 +30,10 @@ let users = [
     }
 ];
 
-// Test API
+// Home API
 app.get("/", (req, res) => {
-    res.send("WORKNEST Server is running!");
-});
-
-// Registration API
-app.post("/register", (req, res) => {
-
-    const { name, email, password } = req.body;
-
-    // Check empty fields
-    if (!name || !email || !password) {
-        return res.status(400).json({
-            message: "Please fill all fields"
-        });
-    }
-
-    // Check existing user
-    const existingUser = users.find(
-        user => user.email === email
-    );
-
-    if (existingUser) {
-        return res.status(409).json({
-            message: "Email already registered"
-        });
-    }
-
-    // Create new user
-    const newUser = { name, email, password };
-
-    users.push(newUser);
-
-    res.status(201).json({
-        message: "Registration successful!"
+    res.json({
+        message: "WORKNEST API is running successfully!"
     });
 });
 
@@ -60,17 +42,10 @@ app.post("/login", (req, res) => {
 
     const { email, password } = req.body;
 
-    // Check empty fields
-    if (!email || !password) {
-        return res.status(400).json({
-            message: "Please enter email and password"
-        });
-    }
-
-    // Find user
     const user = users.find(
-        user => user.email === email &&
-                user.password === password
+        user =>
+            user.email === email &&
+            user.password === password
     );
 
     if (!user) {
@@ -88,9 +63,24 @@ app.post("/login", (req, res) => {
     });
 });
 
-// Start Server
-const port = 5000;
+// Registration API
+app.post("/register", (req, res) => {
 
-app.listen(port, () => {
-    console.log(`WORKNEST server running on port ${port}`);
+    return res.status(501).json({
+        message: "Registration requires persistent database storage. Please use the demo login."
+    });
 });
+
+// Local development server
+if (require.main === module) {
+
+    const PORT = 5000;
+
+    app.listen(PORT, () => {
+        console.log(`WORKNEST server running on port ${PORT}`);
+    });
+
+}
+
+// Export Express app for Vercel
+module.exports = app;

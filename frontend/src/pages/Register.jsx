@@ -5,6 +5,8 @@ import { Link, useNavigate } from "react-router-dom";
 
 function Register() {
 
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
     const navigate = useNavigate();
 
     const [name, setName] = useState("");
@@ -43,7 +45,7 @@ function Register() {
             setLoading(true);
 
             const response = await axios.post(
-                "http://localhost:5000/register",
+                `${API_URL}/register`,
                 {
                     name,
                     email,

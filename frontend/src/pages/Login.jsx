@@ -5,6 +5,8 @@ import { useNavigate, Link } from "react-router-dom";
 
 function Login() {
 
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
     const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
@@ -49,11 +51,11 @@ function Login() {
             setLoading(true);
 
             const response = await axios.post(
-                "http://localhost:5000/login",
+                 `${API_URL}/login`,
                 {
-                    email: email,
+                     email: email,
                     password: password
-                }
+                 }
             );
 
             localStorage.setItem(
