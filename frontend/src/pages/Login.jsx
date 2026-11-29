@@ -5,7 +5,7 @@ import { useNavigate, Link } from "react-router-dom";
 
 function Login() {
 
-   const API_URL = import.meta.env.VITE_API_URL;
+    const API_URL = import.meta.env.VITE_API_URL;
 
     const navigate = useNavigate();
 
@@ -51,11 +51,11 @@ function Login() {
             setLoading(true);
 
             const response = await axios.post(
-                 `${API_URL}/login`,
+                `${API_URL}/login`,
                 {
-                     email: email,
+                    email: email,
                     password: password
-                 }
+                }
             );
 
             localStorage.setItem(
@@ -65,26 +65,27 @@ function Login() {
 
             navigate("/dashboard");
 
-        } } catch (error) {
+        } catch (error) {
 
-    console.log("Login Error:", error);
+            console.log("Login Error:", error);
 
-    if (error.response) {
-        setError(
-            error.response.data.message || "Login failed"
-        );
-    } else if (error.request) {
-        setError("Cannot connect to WORKNEST server. Please try again.");
-    } else {
-        setError("Something went wrong. Please try again.");
+            if (error.response) {
+                setError(
+                    error.response.data.message || "Login failed"
+                );
+            } else if (error.request) {
+                setError(
+                    "Cannot connect to WORKNEST server. Please try again."
+                );
+            } else {
+                setError("Something went wrong. Please try again.");
+            }
+
+        } finally {
+
+            setLoading(false);
+        }
     }
-
-} finally {
-
-    setLoading(false);
-}
-
-        
 
     return (
 
@@ -112,7 +113,7 @@ function Login() {
                     <label>Email Address</label>
 
                     <input
-                        type="text"
+                        type="email"
                         placeholder="Enter your email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
