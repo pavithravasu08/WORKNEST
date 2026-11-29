@@ -4,19 +4,26 @@ const cors = require("cors");
 
 const app = express();
 
+// Allowed frontend URLs
 const allowedOrigins = [
     "http://localhost:5173",
+    "https://worknest-1ccu.vercel.app",
     process.env.FRONTEND_URL
 ].filter(Boolean);
 
+// CORS configuration
 app.use(cors({
-    origin: (origin, callback) => {
+    origin: function (origin, callback) {
+
         if (!origin || allowedOrigins.includes(origin)) {
             callback(null, true);
         } else {
-            callback(new Error("Not allowed by CORS"));
+            callback(new Error("Origin not allowed by CORS"));
         }
-    }
+    },
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type"],
+    optionsSuccessStatus: 204
 }));
 
 app.use(express.json());
@@ -82,5 +89,5 @@ if (require.main === module) {
 
 }
 
-// Export Express app for Vercel
+// Export for Vercel
 module.exports = app;
